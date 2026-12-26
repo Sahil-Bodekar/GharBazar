@@ -4,12 +4,16 @@ require("dotenv").config();
 
 const connectDB = require("./config/db");
 
+const User = require("./models/User");
+const Listing = require("./models/Listing");
+
 connectDB();
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/auth", require("./routes/authRoutes"));
 
 app.get("/", (req, res) => {
   res.send("GharBazar API running");
