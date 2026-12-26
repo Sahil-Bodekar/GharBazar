@@ -14,3 +14,5 @@ The platform aims to make buying and selling pre-owned furniture simple, afforda
 - Product Categories and Conditions
 - City-based Product Information
 - Listing Status (Available / Sold)
+
+Work in progress..
