@@ -34,10 +34,21 @@ exports.createListing = async (req, res) => {
 // READ: All listing
 exports.getListings = async (req, res) => {
   try {
-    const listings = await Listing.find().sort({ createdAt: -1 });
+    const { city, category, search, maxPrice } = req.query;
+    const filter = { status: "available" }; // sold wali nahi dikhani
+
+    // special characters ko safe banata hai
+    const safe = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    if (city) filter.city = new RegExp(`^${safe(city)}$`, "i");
+    if (category) filter.category = String(category);
+    if (search) filter.title = new RegExp(safe(search), "i");
+    if (maxPrice) filter.price = { $lte: Number(maxPrice) };
+
+    const listings = await Listing.find(filter).sort({ createdAt: -1 });
     res.json(listings);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(400).json({ message: err.message });
   }
 };
 
@@ -82,5 +93,14 @@ exports.deleteListing = async (req, res) => {
     res.json({ message: "Listing delete ho gayi" });
   } catch (err) {
     res.status(400).json({ message: err.message });
+  }
+};
+
+exports.getMyListings = async (req, res) => {
+  try {
+    const listings = await Listing.find({ seller: req.userId });
+    res.json(listings);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
