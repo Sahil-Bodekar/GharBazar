@@ -1,4 +1,5 @@
 import Auth from "./Auth";
+import SellForm from "./SellForm";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
@@ -41,6 +42,14 @@ function App() {
       )}
       {message && <p>{message}</p>}
 
+      {user && (
+        <SellForm
+          onAdded={(item) => {
+            setListings((old) => [item, ...old]); // nayi listing sabse pehle
+            setMessage("");
+          }}
+        />
+      )}
       <div className="grid">
         {listings.map((item) => (
           <div className="card" key={item._id}>
