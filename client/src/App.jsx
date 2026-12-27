@@ -1,3 +1,4 @@
+import Auth from "./Auth";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
@@ -7,6 +8,15 @@ const API = "http://localhost:5000/api/listings";
 function App() {
   const [listings, setListings] = useState([]);
   const [message, setMessage] = useState("Loading...");
+  const [user, setUser] = useState(() =>
+    JSON.parse(localStorage.getItem("user")),
+  );
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+  };
 
   // page khulte hi ek baar chalega
   useEffect(() => {
@@ -22,6 +32,13 @@ function App() {
   return (
     <div className="container">
       <h1>GharBazar 🛋️</h1>
+      {user ? (
+        <p>
+          Hi, {user.name} <button onClick={logout}>Logout</button>
+        </p>
+      ) : (
+        <Auth onLogin={setUser} />
+      )}
       {message && <p>{message}</p>}
 
       <div className="grid">
@@ -29,7 +46,9 @@ function App() {
           <div className="card" key={item._id}>
             <h3>{item.title}</h3>
             <p>₹{item.price}</p>
-            <p>{item.city} · {item.condition}</p>
+            <p>
+              {item.city} · {item.condition}
+            </p>
           </div>
         ))}
       </div>
