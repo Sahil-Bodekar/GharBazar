@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API = "http://localhost:5000/api/listings";
-
+const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/listings`;
 function App() {
   const [filters, setFilters] = useState({});
   const [listings, setListings] = useState([]);
@@ -21,6 +20,19 @@ function App() {
     setUser(null);
   };
 
+  const handleDelete = async (id) => {
+    if (!window.confirm("Pakka delete karna hai?")) return;
+
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(`${API}/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setListings((old) => old.filter((item) => item._id !== id)); // screen se bhi hatao
+    } catch (err) {
+      alert(err.response?.data?.message || "Delete nahi hua");
+    }
+  };
   useEffect(() => {
     axios
       .get(API, { params: filters }) // URL me ?city=Pune jaisa jud jata hai
@@ -41,6 +53,7 @@ function App() {
       ) : (
         <Auth onLogin={setUser} />
       )}
+
       {message && <p>{message}</p>}
 
       {user && (
@@ -60,6 +73,9 @@ function App() {
             <p>
               {item.city} · {item.condition}
             </p>
+            {user && item.seller === user.id && (
+              <button onClick={() => handleDelete(item._id)}>Delete</button>
+            )}
           </div>
         ))}
       </div>
