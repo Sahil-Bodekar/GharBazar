@@ -1,5 +1,6 @@
 import Auth from "./Auth";
 import SellForm from "./SellForm";
+import Filters from "./Filters";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
@@ -7,6 +8,7 @@ import "./App.css";
 const API = "http://localhost:5000/api/listings";
 
 function App() {
+  const [filters, setFilters] = useState({});
   const [listings, setListings] = useState([]);
   const [message, setMessage] = useState("Loading...");
   const [user, setUser] = useState(() =>
@@ -19,16 +21,15 @@ function App() {
     setUser(null);
   };
 
-  // page khulte hi ek baar chalega
   useEffect(() => {
     axios
-      .get(API)
+      .get(API, { params: filters }) // URL me ?city=Pune jaisa jud jata hai
       .then((res) => {
         setListings(res.data);
-        setMessage(res.data.length ? "" : "Abhi koi listing nahi hai");
+        setMessage(res.data.length ? "" : "Koi listing nahi mili");
       })
       .catch(() => setMessage("Server se connect nahi ho paya"));
-  }, []);
+  }, [filters]); // filters badle to dobara chalega
 
   return (
     <div className="container">
@@ -50,6 +51,7 @@ function App() {
           }}
         />
       )}
+      <Filters onSearch={setFilters} />
       <div className="grid">
         {listings.map((item) => (
           <div className="card" key={item._id}>
