@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
+console.log("MY API URL:", API);
+
 const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/listings`;
 function App() {
   const [filters, setFilters] = useState({});
