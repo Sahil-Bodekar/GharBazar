@@ -69,9 +69,7 @@ exports.updateListing = async (req, res) => {
     const listing = await Listing.findById(req.params.id);
     if (!listing) return res.status(404).json({ message: "Listing not found" });
     if (listing.seller.toString() !== req.userId) {
-      return res
-        .status(403)
-        .json({ message: "bhai Ye tumhari listing nahi hai" });
+      return res.status(403).json({ message: "This is not your listing" });
     }
     Object.assign(listing, getData(req.body));
     await listing.save();
@@ -90,7 +88,7 @@ exports.deleteListing = async (req, res) => {
       return res.status(403).json({ message: "Ye tumhari listing nahi hai" });
     }
     await listing.deleteOne();
-    res.json({ message: "Listing delete ho gayi" });
+    res.json({ message: "Listing deleted" });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }

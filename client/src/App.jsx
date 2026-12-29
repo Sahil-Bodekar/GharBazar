@@ -39,9 +39,9 @@ function App() {
       .get(API, { params: filters }) // URL me ?city=Pune jaisa jud jata hai
       .then((res) => {
         setListings(res.data);
-        setMessage(res.data.length ? "" : "Koi listing nahi mili");
+        setMessage(res.data.length ? "" : "no listing found");
       })
-      .catch(() => setMessage("Server se connect nahi ho paya"));
+      .catch(() => setMessage("server connection issue"));
   }, [filters]); // filters badle to dobara chalega
 
   return (

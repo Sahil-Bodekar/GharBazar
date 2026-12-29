@@ -59,7 +59,7 @@ function Auth({ onLogin }) {
           setError("");
         }}
       >
-        {isRegister ? "Account hai? Login" : "Naya account banao"}
+        {isRegister ? "Already have an account login" : "create new account"}
       </button>
     </form>
   );

@@ -21,7 +21,7 @@ exports.register = async (req, res) => {
     if (typeof password !== "string" || password.length < 6) {
       return res
         .status(400)
-        .json({ message: "Password kam se kam 6 characters ka ho" });
+        .json({ message: "password must be at least 6 characters long." });
     }
 
     const hashed = await bcrypt.hash(password, 10);
