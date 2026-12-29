@@ -12,6 +12,8 @@ const empty = {
 };
 
 function SellForm({ onAdded }) {
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
 
@@ -20,16 +22,35 @@ function SellForm({ onAdded }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const formElement = e.target;
     setError("");
+    setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.post(API, form, {
-        headers: { Authorization: `Bearer ${token}` }, // backend ko batata hai kaun ho
-      });
+      const headers = {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      };
+      let images = [];
+
+      if (file) {
+        const data = new FormData();
+        data.append("image", file);
+        const up = await axios.post(
+          API.replace("/api/listings", "/api/upload"),
+          data,
+          { headers },
+        );
+        images = [up.data.url];
+      }
+
+      const res = await axios.post(API, { ...form, images }, { headers });
       onAdded(res.data);
-      setForm(empty); // form khali
+      setForm(empty);
+      setFile(null);
+      formElement.reset(); // file input khali
     } catch (err) {
       setError(err.response?.data?.message || "Listing add nahi hui");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -79,7 +100,14 @@ function SellForm({ onAdded }) {
         required
       />
       {error && <p className="error">{error}</p>}
-      <button type="submit">Add Listing</button>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) => setFile(e.target.files[0] || null)}
+      />
+      <button type="submit" disabled={loading}>
+        {loading ? "Uploading..." : "Add Listing"}
+      </button>
     </form>
   );
 }

@@ -69,6 +69,13 @@ function App() {
       <div className="listings">
         {listings.map((item) => (
           <div className="card" key={item._id}>
+            {item.images?.[0] && (
+              <img
+                src={item.images[0]}
+                alt={item.title}
+                className="mb-3 h-40 w-full rounded-lg object-cover"
+              />
+            )}
             <h3>{item.title}</h3>
             <p className="price">₹{item.price}</p>
             <p>
