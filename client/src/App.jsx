@@ -3,11 +3,10 @@ import SellForm from "./SellForm";
 import Filters from "./Filters";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import "./App.css";
-
-console.log("MY API URL:", API);
 
 const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/listings`;
+console.log("MY API URL:", API);
+
 function App() {
   const [filters, setFilters] = useState({});
   const [listings, setListings] = useState([]);
@@ -46,7 +45,7 @@ function App() {
   }, [filters]); // filters badle to dobara chalega
 
   return (
-    <div className="container">
+    <div className="page">
       <h1>GharBazar 🛋️</h1>
       {user ? (
         <p>
@@ -67,16 +66,18 @@ function App() {
         />
       )}
       <Filters onSearch={setFilters} />
-      <div className="grid">
+      <div className="listings">
         {listings.map((item) => (
           <div className="card" key={item._id}>
             <h3>{item.title}</h3>
-            <p>₹{item.price}</p>
+            <p className="price">₹{item.price}</p>
             <p>
               {item.city} · {item.condition}
             </p>
             {user && item.seller === user.id && (
-              <button onClick={() => handleDelete(item._id)}>Delete</button>
+              <button className="delete" onClick={() => handleDelete(item._id)}>
+                Delete
+              </button>
             )}
           </div>
         ))}
