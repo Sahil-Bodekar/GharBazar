@@ -94,6 +94,20 @@ exports.deleteListing = async (req, res) => {
   }
 };
 
+exports.getContact = async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id).populate(
+      "seller",
+      "name phone",
+    );
+    if (!listing || !listing.seller)
+      return res.status(404).json({ message: "Seller not found" });
+    res.json({ name: listing.seller.name, phone: listing.seller.phone });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
 exports.getMyListings = async (req, res) => {
   try {
     const listings = await Listing.find({ seller: req.userId });
